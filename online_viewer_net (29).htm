@@ -1,0 +1,1158 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>لوحة التحفيز</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      --bg:#0b1220;
+      --card:#0f172a;
+      --card2:#111c35;
+      --soft:#162443;
+      --text:#e8eefc;
+      --muted:#aab6d6;
+      --line:rgba(255,255,255,.10);
+      --accent:#5eead4;
+      --accent2:#60a5fa;
+      --good:#34d399;
+      --bad:#fb7185;
+      --warn:#fbbf24;
+      --shadow: 0 18px 50px rgba(0,0,0,.35);
+      --radius:18px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:"Tajawal", system-ui, -apple-system, Segoe UI, Arial;
+      background:
+        radial-gradient(1200px 600px at 20% -10%, rgba(96,165,250,.25), transparent 60%),
+        radial-gradient(1000px 700px at 100% 10%, rgba(94,234,212,.18), transparent 55%),
+        linear-gradient(180deg, #070b14, #0b1220 45%, #070b14);
+      color:var(--text);
+      min-height:100vh;
+    }
+    a{color:inherit}
+
+    /* ✅ توسعة اللوحة العامة */
+    .wrap{
+      max-width:1400px;              /* كان 1200 */
+      margin:0 auto;
+      padding:18px;
+      display:grid;
+      grid-template-columns: 340px minmax(0, 1fr); /* كان 390px */
+      gap:16px;
+    }
+    @media (max-width: 980px){
+      .wrap{grid-template-columns:1fr}
+    }
+
+    .card{
+      background:linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.02));
+      border:1px solid var(--line);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      overflow:hidden;
+    }
+    .card .hd{
+      padding:14px 14px 10px;
+      border-bottom:1px solid var(--line);
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      background:linear-gradient(90deg, rgba(96,165,250,.10), rgba(94,234,212,.06));
+    }
+    .title{
+      font-weight:800;
+      letter-spacing:.2px;
+      display:flex;
+      align-items:center;
+      gap:10px;
+    }
+    .pill{
+      font-size:12px;
+      color:#0b1220;
+      background:linear-gradient(90deg, var(--accent), var(--accent2));
+      padding:4px 10px;
+      border-radius:999px;
+      font-weight:800;
+    }
+    .bd{padding:14px}
+    .row{display:grid; grid-template-columns: 1fr 1fr; gap:10px}
+    .row1{display:grid; grid-template-columns: 1fr; gap:10px}
+    label{
+      font-size:12px;
+      color:var(--muted);
+      display:block;
+      margin:0 0 6px;
+    }
+    input, textarea{
+      width:100%;
+      background:rgba(255,255,255,.04);
+      border:1px solid rgba(255,255,255,.12);
+      color:var(--text);
+      padding:10px 10px;
+      border-radius:12px;
+      outline:none;
+      font-family:inherit;
+    }
+    textarea{min-height:110px; resize:vertical}
+    input:focus, textarea:focus{border-color:rgba(94,234,212,.55)}
+    .btns{display:flex; flex-wrap:wrap; gap:10px; margin-top:10px}
+    button{
+      border:0;
+      cursor:pointer;
+      font-family:inherit;
+      font-weight:800;
+      padding:10px 12px;
+      border-radius:14px;
+      color:#08101f;
+      background:linear-gradient(90deg, var(--accent), var(--accent2));
+      box-shadow: 0 12px 30px rgba(0,0,0,.25);
+      transition: transform .08s ease, filter .15s ease;
+    }
+    button:hover{filter:saturate(1.08)}
+    button:active{transform:translateY(1px)}
+    button.secondary{
+      background:rgba(255,255,255,.08);
+      color:var(--text);
+      border:1px solid rgba(255,255,255,.14);
+      box-shadow:none;
+    }
+    button.danger{
+      background:rgba(251,113,133,.18);
+      color:#ffd7df;
+      border:1px solid rgba(251,113,133,.35);
+      box-shadow:none;
+    }
+    .hint{
+      margin-top:10px;
+      color:var(--muted);
+      font-size:13px;
+      line-height:1.6;
+    }
+
+    /* Palette */
+    .palette{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      align-items:center;
+      padding:12px;
+      border:1px dashed rgba(255,255,255,.18);
+      border-radius:16px;
+      background:rgba(255,255,255,.03);
+    }
+    .star-token{
+      user-select:none;
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      padding:10px 12px;
+      border-radius:999px;
+      border:1px solid rgba(255,255,255,.14);
+      background:rgba(255,255,255,.06);
+      color:var(--text);
+      font-weight:800;
+    }
+    .star-token[draggable="true"]{cursor:grab}
+    .star-token:active{cursor:grabbing}
+    .star-emoji{font-size:18px; line-height:1}
+
+    /* Board */
+    .boardWrap{padding:14px}
+    .board{
+      background:linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.02));
+      border:1px solid rgba(255,255,255,.12);
+      border-radius:22px;
+      overflow:hidden;
+    }
+    .boardHeader{
+      padding:18px 18px 12px;
+      border-bottom:1px solid var(--line);
+      background:
+        radial-gradient(900px 320px at 0% 0%, rgba(96,165,250,.18), transparent 55%),
+        radial-gradient(900px 320px at 100% 0%, rgba(94,234,212,.16), transparent 55%),
+        rgba(255,255,255,.02);
+    }
+    .boardTitle{
+      display:flex;
+      align-items:flex-start;
+      justify-content:space-between;
+      gap:14px;
+      flex-wrap:wrap;
+    }
+    .boardTitle h1{
+      margin:0;
+      font-size:22px;
+      font-weight:900;
+      letter-spacing:.2px;
+    }
+    .sub{
+      margin-top:6px;
+      color:var(--muted);
+      font-size:13px;
+    }
+    .infoGrid{
+      margin-top:12px;
+      display:grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap:10px;
+    }
+    @media (max-width: 980px){ .infoGrid{grid-template-columns: repeat(2,1fr)} }
+    .infoItem{
+      padding:10px 10px;
+      border-radius:14px;
+      border:1px solid rgba(255,255,255,.12);
+      background:rgba(255,255,255,.03);
+      min-height:56px;
+    }
+    .infoItem .k{color:var(--muted); font-size:12px}
+    .infoItem .v{font-weight:800; margin-top:4px; font-size:14px; white-space:pre-wrap}
+
+    .table{
+      width:100%;
+      border-collapse:collapse;
+    }
+    .table th, .table td{
+      border-bottom:1px solid rgba(255,255,255,.08);
+      padding:14px 12px; /* ✅ أكبر */
+      vertical-align:top;
+    }
+    .table th{
+      color:var(--muted);
+      font-size:12px;
+      font-weight:800;
+      background:rgba(255,255,255,.02);
+    }
+    .idx{
+      width:56px;
+      color:var(--muted);
+      font-weight:800;
+      text-align:center;
+    }
+
+    /* ✅ توسعة عمود الاسم */
+    .nameCell{
+      font-weight:900;
+      font-size:16px;
+      width:320px;       /* كان 240 */
+      line-height:1.35;
+    }
+    @media (max-width: 980px){
+      .nameCell{width:200px}
+    }
+
+    /* ✅ توسعة منطقة النجوم */
+    .dropZone{
+      border:1px dashed rgba(255,255,255,.20);
+      background:rgba(255,255,255,.03);
+      border-radius:16px;
+      min-height:72px;    /* كان 56 */
+      padding:10px;       /* أكبر */
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+    }
+    .dropZone.dragover{
+      border-color: rgba(94,234,212,.65);
+      box-shadow: 0 0 0 3px rgba(94,234,212,.10) inset;
+    }
+    .stars{
+      display:flex;
+      gap:8px;
+      flex-wrap:wrap;
+      align-items:center;
+      flex:1;
+      min-width:200px;    /* كان 120 */
+    }
+
+    /* ✅ نجوم أكبر */
+    .star{
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      width:42px;         /* كان 34 */
+      height:42px;
+      border-radius:14px;
+      background:rgba(255,255,255,.06);
+      border:1px solid rgba(255,255,255,.14);
+      cursor:pointer;
+      user-select:none;
+      font-size:22px;     /* كان 18 */
+      line-height:1;
+      transition: transform .08s ease, filter .12s ease;
+    }
+    .star:hover{filter:saturate(1.1)}
+    .star:active{transform:translateY(1px)}
+    .sum{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      white-space:nowrap;
+      color:var(--muted);
+      font-weight:900;
+      font-size:12px;
+    }
+    .sum b{
+      color:var(--text);
+      font-size:14px;
+      padding:6px 10px;
+      border-radius:999px;
+      border:1px solid rgba(255,255,255,.14);
+      background:rgba(255,255,255,.05);
+    }
+    .miniBtns{
+      display:flex;
+      gap:8px;
+      align-items:center;
+    }
+    .miniBtn{
+      padding:7px 10px;
+      border-radius:12px;
+      border:1px solid rgba(255,255,255,.14);
+      background:rgba(255,255,255,.05);
+      color:var(--text);
+      font-weight:900;
+      cursor:pointer;
+      font-size:12px;
+    }
+    .miniBtn:hover{filter:saturate(1.05)}
+
+    .footer{
+      padding:12px 18px 14px;
+      color:var(--muted);
+      font-size:12px;
+      display:flex;
+      justify-content:space-between;
+      gap:12px;
+      flex-wrap:wrap;
+      border-top:1px solid var(--line);
+      background:rgba(255,255,255,.02);
+    }
+    .footer .sig{font-weight:900; color:rgba(232,238,252,.95)}
+    .badge{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      padding:6px 10px;
+      border-radius:999px;
+      border:1px solid rgba(255,255,255,.14);
+      background:rgba(255,255,255,.04);
+    }
+
+    .toast{
+      position:fixed;
+      bottom:16px;
+      left:16px;
+      right:16px;
+      display:flex;
+      justify-content:center;
+      pointer-events:none;
+      z-index:50;
+    }
+    .toast .box{
+      pointer-events:none;
+      background:rgba(17, 28, 53, .92);
+      border:1px solid rgba(255,255,255,.14);
+      color:var(--text);
+      padding:10px 12px;
+      border-radius:14px;
+      max-width:860px;
+      width:100%;
+      box-shadow:var(--shadow);
+      opacity:0;
+      transform:translateY(10px);
+      transition: opacity .18s ease, transform .18s ease;
+      text-align:center;
+      font-weight:800;
+    }
+    .toast .box.show{opacity:1; transform:translateY(0)}
+    .small{font-size:12px;color:var(--muted)}
+
+    /* ✅ Print Footer (يظهر فقط في الطباعة كتذييل أسفل الصفحة) */
+    #printFooter{
+      display:none;
+      font-family:"Tajawal", Arial;
+    }
+
+    /* ===== Export / Print (High Contrast) ===== */
+    body.exporting{
+      background:#fff !important;
+      color:#0f172a !important;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+
+      --text:#0f172a;
+      --muted:#475569;
+      --line:rgba(15,23,42,.18);
+      --shadow:none;
+    }
+    body.exporting .controls{display:none !important;}
+    body.exporting .wrap{grid-template-columns:1fr !important;}
+
+    body.exporting .card,
+    body.exporting .board,
+    body.exporting .boardHeader{
+      background:#fff !important;
+      box-shadow:none !important;
+    }
+    body.exporting .table th{
+      color:#334155 !important;
+      background:#f1f5f9 !important;
+    }
+    body.exporting .table td{ color:#0f172a !important; }
+    body.exporting .nameCell{
+      color:#0f172a !important;
+      font-size:16px !important;
+      font-weight:900 !important;
+    }
+    body.exporting .dropZone{
+      background:#fff !important;
+      border-color:rgba(15,23,42,.22) !important;
+    }
+    body.exporting .star{
+      background:#fff !important;
+      border-color:rgba(15,23,42,.22) !important;
+    }
+
+    /* Browser Print (Ctrl+P) */
+    @media print{
+      /* مساحة أسفل الصفحة لتذييل الطباعة */
+      @page{
+        margin: 12mm 10mm 18mm 10mm;
+      }
+      body{
+        background:#fff !important;
+        color:#0f172a !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      .controls{ display:none !important; }
+      .wrap{ grid-template-columns:1fr !important; }
+
+      .card, .board, .boardHeader{
+        background:#fff !important;
+        box-shadow:none !important;
+      }
+      .table th{
+        color:#334155 !important;
+        background:#f1f5f9 !important;
+      }
+      .table td{ color:#0f172a !important; }
+      .nameCell{
+        color:#0f172a !important;
+        font-size:16px !important;
+        font-weight:900 !important;
+      }
+      .dropZone{
+        background:#fff !important;
+        border-color:rgba(15,23,42,.22) !important;
+      }
+      .star{
+        background:#fff !important;
+        border-color:rgba(15,23,42,.22) !important;
+      }
+
+      /* ✅ إظهار التذييل كـ Footer أسفل الورقة */
+      #printFooter{
+        display:block !important;
+        position: fixed;
+        left:0;
+        right:0;
+        bottom:0;
+        background:#fff;
+        color:#0f172a;
+        border-top:1px solid rgba(15,23,42,.18);
+        padding:8px 14px;
+        text-align:center;
+        font-size:12px;
+        font-weight:900;
+        z-index:9999;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="wrap">
+    <!-- Controls -->
+    <div class="card controls">
+      <div class="hd">
+        <div class="title">⚙️ الإعدادات والتحكم <span class="pill">سحب وإفلات</span></div>
+      </div>
+      <div class="bd">
+        <div class="row">
+          <div>
+            <label>الإدارة/مكتب التعليم</label>
+            <input id="in_admin" placeholder="مثال: إدارة التعليم بمنطقة ..." />
+          </div>
+          <div>
+            <label>اسم المدرسة</label>
+            <input id="in_school" placeholder="مثال: مدرسة ..." />
+          </div>
+        </div>
+
+        <div class="row">
+          <div>
+            <label>الصف</label>
+            <input id="in_grade" placeholder="مثال: ثالث ابتدائي" />
+          </div>
+          <div>
+            <label>الشعبة/الفصل</label>
+            <input id="in_section" placeholder="مثال: (أ) / (1)" />
+          </div>
+        </div>
+
+        <div class="row">
+          <div>
+            <label>المادة</label>
+            <input id="in_subject" placeholder="مثال: الرياضيات" />
+          </div>
+          <div>
+            <label>الحصة</label>
+            <input id="in_period" placeholder="مثال: الحصة الأولى" />
+          </div>
+        </div>
+
+        <div class="row">
+          <div>
+            <label>اسم المعلم/ـة</label>
+            <input id="in_teacher" placeholder="اكتبي اسمك هنا" />
+          </div>
+          <div>
+            <label>التاريخ</label>
+            <input id="in_date" placeholder="مثال: ١٨/٠١/٢٠٢٦" />
+          </div>
+        </div>
+
+        <!-- ✅ تم حذف حقل تعديل التذييل نهائياً -->
+
+        <div style="margin-top:12px;">
+          <label>🎖️ اسحبي الشارة/النجمة وأفلتيها على اسم الطالب/ـة</label>
+          <div class="palette" id="palette">
+            <span class="star-token" draggable="true" data-type="gold" title="اسحبي وأفلتي">
+              <span class="star-emoji">⭐</span> نجمة
+            </span>
+            <span class="star-token" draggable="true" data-type="sparkle" title="اسحبي وأفلتي">
+              <span class="star-emoji">🌟</span> نجمة متوهجة
+            </span>
+            <span class="star-token" draggable="true" data-type="medal" title="اسحبي وأفلتي">
+              <span class="star-emoji">🏅</span> وسام
+            </span>
+            <span class="small">ملاحظة: إذا لم يعمل السحب على جهازك، اضغطي مرتين على الشارة لإضافتها للطالب المحدد من زر “+”.</span>
+          </div>
+        </div>
+
+        <hr style="border:0;border-top:1px solid var(--line);margin:14px 0">
+
+        <div class="row1">
+          <div>
+            <label>إضافة أسماء (سطر لكل اسم)</label>
+            <textarea id="in_names" placeholder="مثال:
+نورة
+سارة
+ريم"></textarea>
+          </div>
+        </div>
+        <div class="btns">
+          <button id="btn_add">➕ إضافة الأسماء</button>
+          <button class="secondary" id="btn_sort">↕️ ترتيب حسب النجوم</button>
+          <button class="secondary" id="btn_reset_all">🔄 تصفير النجوم</button>
+          <button class="danger" id="btn_clear">🗑️ مسح القائمة</button>
+        </div>
+
+        <hr style="border:0;border-top:1px solid var(--line);margin:14px 0">
+
+        <div class="btns">
+          <button id="btn_pdf">📄 تصدير PDF</button>
+          <button class="secondary" id="btn_json">💾 تصدير JSON</button>
+
+          <label class="miniBtn" style="display:inline-flex;align-items:center;gap:8px;">
+            ⬆️ استيراد JSON
+            <input id="file_json" type="file" accept="application/json" style="display:none">
+          </label>
+
+          <button class="secondary" id="btn_save">💾 حفظ الآن</button>
+        </div>
+
+        <div class="hint">
+          ✅ الحفظ تلقائيًا في المتصفح (LocalStorage).<br>
+          ✨ لإزالة نجمة من طالب/ـة: اضغطي على النجمة داخل صفّه/ـا.<br>
+          🧩 زر “...” داخل كل صف فيه خيارات سريعة.
+        </div>
+      </div>
+    </div>
+
+    <!-- Board -->
+    <div class="card">
+      <div class="hd">
+        <div class="title">📌 لوحة التحفيز <span class="pill" id="studentsCount">0 طالب/ـة</span></div>
+        <div class="badge" title="تحديث تلقائي">🟢 <span id="saveState">محفوظ</span></div>
+      </div>
+
+      <div class="boardWrap">
+        <div class="board" id="board">
+          <div class="boardHeader">
+            <div class="boardTitle">
+              <div>
+                <h1>لوحة التحفيز ⭐</h1>
+                <div class="sub" id="boardSub">شجّع طلابك/طالباتك بالنجوم خلال الحصة</div>
+              </div>
+              <div class="badge" id="exportStamp">آخر تحديث: —</div>
+            </div>
+
+            <div class="infoGrid">
+              <div class="infoItem"><div class="k">الإدارة</div><div class="v" id="v_admin">—</div></div>
+              <div class="infoItem"><div class="k">المدرسة</div><div class="v" id="v_school">—</div></div>
+              <div class="infoItem"><div class="k">الصف</div><div class="v" id="v_grade">—</div></div>
+              <div class="infoItem"><div class="k">الشعبة</div><div class="v" id="v_section">—</div></div>
+
+              <div class="infoItem"><div class="k">المادة</div><div class="v" id="v_subject">—</div></div>
+              <div class="infoItem"><div class="k">الحصة</div><div class="v" id="v_period">—</div></div>
+              <div class="infoItem"><div class="k">المعلم/ـة</div><div class="v" id="v_teacher">—</div></div>
+              <div class="infoItem"><div class="k">التاريخ</div><div class="v" id="v_date">—</div></div>
+            </div>
+          </div>
+
+          <div style="padding:8px 0;">
+            <table class="table" id="studentsTable">
+              <thead>
+                <tr>
+                  <th class="idx">#</th>
+                  <th>الاسم</th>
+                  <th>النجوم/الأوسمة (اسحب وأفلت هنا)</th>
+                </tr>
+              </thead>
+              <tbody id="tbody"></tbody>
+            </table>
+          </div>
+
+          <!-- ✅ تذييل داخلي للوحة (يظهر في PDF بالتصدير) -->
+          <div class="footer">
+            <div class="sig" id="v_footer">—</div>
+            <div>© لوحة التحفيز — يتم حفظ البيانات على جهازك فقط</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ✅ تذييل الطباعة الثابت أسفل الورقة -->
+  <div id="printFooter"></div>
+
+  <!-- Toast -->
+  <div class="toast"><div class="box" id="toastBox">تم</div></div>
+
+  <!-- Libraries for PDF export -->
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+
+  <script>
+    // ========= ثابت: التذييل غير قابل للتعديل =========
+    const FOOTER_TEXT = "أ/ فاطمة هزازي | ملتقى معلمي ومعلمات الرياضيات | ملتقى التعليم التفاعلي";
+
+    // ========= Helpers =========
+    const $ = (sel) => document.querySelector(sel);
+    const $$ = (sel) => Array.from(document.querySelectorAll(sel));
+    const uid = () => Math.random().toString(16).slice(2) + Date.now().toString(16);
+
+    function nowStamp(){
+      const d = new Date();
+      const pad = (n)=> String(n).padStart(2,'0');
+      return `${pad(d.getDate())}/${pad(d.getMonth()+1)}/${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
+
+    function toast(msg){
+      const box = $("#toastBox");
+      box.textContent = msg;
+      box.classList.add("show");
+      setTimeout(()=> box.classList.remove("show"), 1600);
+    }
+
+    function downloadFile(filename, content, mime){
+      const blob = new Blob([content], {type: mime});
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(()=>{
+        URL.revokeObjectURL(a.href);
+        a.remove();
+      }, 0);
+    }
+
+    // ========= State =========
+    const STAR_TYPES = {
+      gold:   {label:"نجمة", symbol:"⭐"},
+      sparkle:{label:"نجمة متوهجة", symbol:"🌟"},
+      medal:  {label:"وسام", symbol:"🏅"}
+    };
+
+    const defaultState = {
+      meta: { app: "لوحة التحفيز", version: "1.1.0" },
+      header: {
+        admin: "",
+        school: "",
+        grade: "",
+        section: "",
+        subject: "الرياضيات",
+        period: "",
+        teacher: "",
+        date: "",
+        footer: FOOTER_TEXT
+      },
+      students: []
+    };
+
+    let state = loadState();
+
+    function loadState(){
+      try{
+        const raw = localStorage.getItem("motivation_board_v1");
+        if(!raw) return structuredClone(defaultState);
+        const parsed = JSON.parse(raw);
+
+        const fixed = {
+          ...defaultState,
+          ...parsed,
+          header: { ...defaultState.header, ...(parsed.header||{}) },
+          students: Array.isArray(parsed.students) ? parsed.students : []
+        };
+
+        // ✅ اجبار التذييل ليكون ثابت دائماً
+        fixed.header.footer = FOOTER_TEXT;
+        return fixed;
+      }catch(e){
+        return structuredClone(defaultState);
+      }
+    }
+
+    let saveTimer = null;
+    function markSaving(isSaving){
+      $("#saveState").textContent = isSaving ? "جارٍ الحفظ..." : "محفوظ";
+    }
+    function saveState(immediate=false){
+      markSaving(true);
+      if(saveTimer) clearTimeout(saveTimer);
+      const doSave = () => {
+        // ✅ اجبار التذييل قبل الحفظ
+        state.header.footer = FOOTER_TEXT;
+        localStorage.setItem("motivation_board_v1", JSON.stringify(state));
+        markSaving(false);
+        $("#exportStamp").textContent = "آخر تحديث: " + nowStamp();
+      };
+      if(immediate) doSave();
+      else saveTimer = setTimeout(doSave, 250);
+    }
+
+    // ========= Render =========
+    function setText(id, val){
+      const el = $(id);
+      el.textContent = (val && String(val).trim()) ? val : "—";
+    }
+
+    function syncInputsFromState(){
+      $("#in_admin").value   = state.header.admin || "";
+      $("#in_school").value  = state.header.school || "";
+      $("#in_grade").value   = state.header.grade || "";
+      $("#in_section").value = state.header.section || "";
+      $("#in_subject").value = state.header.subject || "";
+      $("#in_period").value  = state.header.period || "";
+      $("#in_teacher").value = state.header.teacher || "";
+      $("#in_date").value    = state.header.date || "";
+    }
+
+    function renderHeader(){
+      setText("#v_admin", state.header.admin);
+      setText("#v_school", state.header.school);
+      setText("#v_grade", state.header.grade);
+      setText("#v_section", state.header.section);
+      setText("#v_subject", state.header.subject);
+      setText("#v_period", state.header.period);
+      setText("#v_teacher", state.header.teacher);
+      setText("#v_date", state.header.date);
+
+      // ✅ تذييل ثابت (داخل اللوحة + في طباعة الصفحة)
+      setText("#v_footer", FOOTER_TEXT);
+      $("#printFooter").textContent = FOOTER_TEXT;
+    }
+
+    function countAwards(student){
+      return student.awards?.length || 0;
+    }
+
+    function renderStudents(){
+      const tbody = $("#tbody");
+      tbody.innerHTML = "";
+      $("#studentsCount").textContent = `${state.students.length} طالب/ـة`;
+
+      state.students.forEach((s, idx) => {
+        const tr = document.createElement("tr");
+
+        const tdIdx = document.createElement("td");
+        tdIdx.className = "idx";
+        tdIdx.textContent = (idx + 1);
+
+        const tdName = document.createElement("td");
+        tdName.className = "nameCell";
+        tdName.textContent = s.name;
+
+        const tdDrop = document.createElement("td");
+        const zone = document.createElement("div");
+        zone.className = "dropZone";
+        zone.dataset.studentId = s.id;
+
+        const stars = document.createElement("div");
+        stars.className = "stars";
+
+        const awards = s.awards || [];
+        awards.forEach((a, i) => {
+          const st = document.createElement("span");
+          st.className = "star";
+          st.title = "اضغطي لإزالة";
+          st.textContent = (STAR_TYPES[a.type]?.symbol) || "⭐";
+          st.addEventListener("click", () => removeAward(s.id, i));
+          stars.appendChild(st);
+        });
+
+        const right = document.createElement("div");
+        right.className = "sum";
+
+        const total = document.createElement("b");
+        total.textContent = countAwards(s);
+
+        const mini = document.createElement("div");
+        mini.className = "miniBtns";
+
+        const addBtn = document.createElement("button");
+        addBtn.className = "miniBtn";
+        addBtn.type = "button";
+        addBtn.textContent = "＋";
+        addBtn.title = "إضافة نجمة (اضغطي ثم اكتبي النوع)";
+        addBtn.addEventListener("click", () => quickAddAward(s.id));
+
+        const menuBtn = document.createElement("button");
+        menuBtn.className = "miniBtn";
+        menuBtn.type = "button";
+        menuBtn.textContent = "…";
+        menuBtn.title = "خيارات";
+        menuBtn.addEventListener("click", () => openRowMenu(s.id));
+
+        mini.appendChild(addBtn);
+        mini.appendChild(menuBtn);
+
+        right.appendChild(document.createTextNode("المجموع "));
+        right.appendChild(total);
+        right.appendChild(mini);
+
+        zone.addEventListener("dragover", (ev) => {
+          ev.preventDefault();
+          zone.classList.add("dragover");
+        });
+        zone.addEventListener("dragleave", () => zone.classList.remove("dragover"));
+        zone.addEventListener("drop", (ev) => {
+          ev.preventDefault();
+          zone.classList.remove("dragover");
+          const type = ev.dataTransfer.getData("text/starType") || "gold";
+          addAward(s.id, type);
+        });
+
+        zone.appendChild(stars);
+        zone.appendChild(right);
+
+        tdDrop.appendChild(zone);
+
+        tr.appendChild(tdIdx);
+        tr.appendChild(tdName);
+        tr.appendChild(tdDrop);
+        tbody.appendChild(tr);
+      });
+    }
+
+    function renderAll(){
+      renderHeader();
+      renderStudents();
+      $("#exportStamp").textContent = "آخر تحديث: " + nowStamp();
+    }
+
+    // ========= Mutations =========
+    function updateHeaderFromInputs(){
+      state.header.admin   = $("#in_admin").value.trim();
+      state.header.school  = $("#in_school").value.trim();
+      state.header.grade   = $("#in_grade").value.trim();
+      state.header.section = $("#in_section").value.trim();
+      state.header.subject = $("#in_subject").value.trim();
+      state.header.period  = $("#in_period").value.trim();
+      state.header.teacher = $("#in_teacher").value.trim();
+      state.header.date    = $("#in_date").value.trim();
+
+      // ✅ تثبيت التذييل دائماً
+      state.header.footer = FOOTER_TEXT;
+
+      renderHeader();
+      saveState();
+    }
+
+    function addStudentsFromTextarea(){
+      const raw = $("#in_names").value;
+      const names = raw.split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
+      if(!names.length){
+        toast("اكتبي اسمًا واحدًا على الأقل");
+        return;
+      }
+      const newOnes = names.map(name => ({ id: uid(), name, awards: [] }));
+      state.students.push(...newOnes);
+      $("#in_names").value = "";
+      renderStudents();
+      saveState();
+      toast("تمت إضافة الأسماء ✅");
+    }
+
+    function clearList(){
+      state.students = [];
+      renderStudents();
+      saveState();
+      toast("تم مسح القائمة");
+    }
+
+    function resetAllAwards(){
+      state.students.forEach(s => s.awards = []);
+      renderStudents();
+      saveState();
+      toast("تم تصفير النجوم للجميع");
+    }
+
+    function addAward(studentId, type){
+      const s = state.students.find(x=>x.id===studentId);
+      if(!s) return;
+      if(!s.awards) s.awards = [];
+      s.awards.push({type, at: new Date().toISOString()});
+      renderStudents();
+      saveState();
+      toast("تمت الإضافة ⭐");
+    }
+
+    function removeAward(studentId, awardIndex){
+      const s = state.students.find(x=>x.id===studentId);
+      if(!s || !s.awards) return;
+      s.awards.splice(awardIndex, 1);
+      renderStudents();
+      saveState();
+      toast("تمت الإزالة");
+    }
+
+    function quickAddAward(studentId){
+      const type = prompt("اكتبي النوع: gold أو sparkle أو medal", "gold");
+      const t = (type||"").trim();
+      const finalType = STAR_TYPES[t] ? t : "gold";
+      addAward(studentId, finalType);
+    }
+
+    function openRowMenu(studentId){
+      const s = state.students.find(x=>x.id===studentId);
+      if(!s) return;
+      const choice = prompt(
+`اختاري رقم العملية:
+1) إعادة تسمية
+2) تصفير نجوم هذا الطالب/ـة
+3) حذف الطالب/ـة من القائمة`,
+"1"
+      );
+      if(!choice) return;
+
+      if(choice.trim()==="1"){
+        const newName = prompt("اكتبي الاسم الجديد:", s.name);
+        if(newName && newName.trim()){
+          s.name = newName.trim();
+          renderStudents();
+          saveState();
+          toast("تم تحديث الاسم");
+        }
+      }else if(choice.trim()==="2"){
+        s.awards = [];
+        renderStudents();
+        saveState();
+        toast("تم تصفير نجوم الطالب/ـة");
+      }else if(choice.trim()==="3"){
+        state.students = state.students.filter(x=>x.id!==studentId);
+        renderStudents();
+        saveState();
+        toast("تم حذف الطالب/ـة");
+      }
+    }
+
+    function sortByAwards(){
+      state.students.sort((a,b) => countAwards(b)-countAwards(a));
+      renderStudents();
+      saveState();
+      toast("تم الترتيب حسب النجوم");
+    }
+
+    // ========= Drag Palette =========
+    function setupPalette(){
+      $$("#palette .star-token").forEach(el => {
+        el.addEventListener("dragstart", (ev) => {
+          ev.dataTransfer.setData("text/starType", el.dataset.type || "gold");
+          ev.dataTransfer.effectAllowed = "copy";
+        });
+        el.addEventListener("dblclick", () => {
+          const name = prompt("اكتبي رقم الطالب/ـة (حسب التسلسل في اللوحة) لإضافة هذه الشارة له/ـا:");
+          const n = parseInt(name,10);
+          if(!Number.isFinite(n) || n<1 || n>state.students.length){
+            toast("رقم غير صحيح");
+            return;
+          }
+          addAward(state.students[n-1].id, el.dataset.type || "gold");
+        });
+      });
+    }
+
+    // ========= Export JSON =========
+    function exportJSON(){
+      // ✅ تثبيت التذييل داخل البيانات
+      state.header.footer = FOOTER_TEXT;
+
+      const payload = {
+        ...state,
+        meta: {
+          ...state.meta,
+          exportedAt: new Date().toISOString(),
+          exportedAtDisplay: nowStamp()
+        }
+      };
+      const fileName = `لوحة-التحفيز_${new Date().toISOString().slice(0,10)}.json`;
+      downloadFile(fileName, JSON.stringify(payload, null, 2), "application/json;charset=utf-8");
+      toast("تم تصدير JSON");
+    }
+
+    async function importJSON(file){
+      try{
+        const txt = await file.text();
+        const data = JSON.parse(txt);
+        if(!data || !data.header || !Array.isArray(data.students)){
+          toast("ملف غير صالح");
+          return;
+        }
+        state = {
+          meta: data.meta?.app ? data.meta : defaultState.meta,
+          header: {...defaultState.header, ...(data.header||{})},
+          students: (data.students||[]).map(s => ({
+            id: s.id || uid(),
+            name: (s.name||"").trim() || "بدون اسم",
+            awards: Array.isArray(s.awards) ? s.awards.filter(a=>a && a.type) : []
+          }))
+        };
+
+        // ✅ تثبيت التذييل حتى لو جاء من الملف
+        state.header.footer = FOOTER_TEXT;
+
+        syncInputsFromState();
+        renderAll();
+        saveState(true);
+        toast("تم الاستيراد ✅");
+      }catch(e){
+        toast("تعذر قراءة الملف");
+      }
+    }
+
+    // ========= Export PDF =========
+    async function exportPDF(){
+      const board = $("#board");
+      const { jsPDF } = window.jspdf;
+
+      document.body.classList.add("exporting");
+      try{
+        await new Promise(r => setTimeout(r, 120));
+
+        const canvas = await html2canvas(board, {
+          scale: 2,
+          useCORS: true,
+          backgroundColor: "#ffffff"
+        });
+
+        const imgData = canvas.toDataURL("image/png");
+        const pdf = new jsPDF("p", "mm", "a4");
+        const pdfW = pdf.internal.pageSize.getWidth();
+        const pdfH = pdf.internal.pageSize.getHeight();
+
+        const imgW = pdfW;
+        const imgH = (canvas.height * imgW) / canvas.width;
+
+        let heightLeft = imgH;
+        let position = 0;
+
+        pdf.addImage(imgData, "PNG", 0, position, imgW, imgH);
+        heightLeft -= pdfH;
+
+        while (heightLeft > 0) {
+          position = heightLeft - imgH;
+          pdf.addPage();
+          pdf.addImage(imgData, "PNG", 0, position, imgW, imgH);
+          heightLeft -= pdfH;
+        }
+
+        const fileName = `لوحة-التحفيز_${new Date().toISOString().slice(0,10)}.pdf`;
+        pdf.save(fileName);
+
+        toast("تم تصدير PDF");
+      } finally {
+        document.body.classList.remove("exporting");
+      }
+    }
+
+    // ========= Wire events =========
+    function wire(){
+      ["in_admin","in_school","in_grade","in_section","in_subject","in_period","in_teacher","in_date"]
+        .forEach(id => $("#"+id).addEventListener("input", updateHeaderFromInputs));
+
+      $("#btn_add").addEventListener("click", addStudentsFromTextarea);
+      $("#btn_clear").addEventListener("click", () => {
+        if(confirm("هل تريدين مسح جميع الأسماء؟")) clearList();
+      });
+      $("#btn_reset_all").addEventListener("click", () => {
+        if(confirm("هل تريدين تصفير النجوم للجميع؟")) resetAllAwards();
+      });
+      $("#btn_sort").addEventListener("click", sortByAwards);
+
+      $("#btn_json").addEventListener("click", exportJSON);
+      $("#btn_pdf").addEventListener("click", exportPDF);
+      $("#btn_save").addEventListener("click", () => { saveState(true); toast("تم الحفظ"); });
+
+      $("#file_json").addEventListener("change", (e) => {
+        const f = e.target.files?.[0];
+        if(f) importJSON(f);
+        e.target.value = "";
+      });
+    }
+
+    // ========= Init =========
+    (function init(){
+      // ✅ تثبيت التذييل دائماً
+      state.header.footer = FOOTER_TEXT;
+
+      syncInputsFromState();
+      setupPalette();
+      wire();
+      renderAll();
+
+      if(!state.header.date){
+        state.header.date = nowStamp().split(" ")[0];
+        $("#in_date").value = state.header.date;
+        renderHeader();
+        saveState();
+      }
+      $("#exportStamp").textContent = "آخر تحديث: " + nowStamp();
+    })();
+  </script>
+</body>
+</html>
